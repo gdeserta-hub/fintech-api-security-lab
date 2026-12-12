@@ -1,15 +1,15 @@
 # Fintech API Security Lab
 
-Hands-on Node.js/Express security lab comparing **vulnerable** vs. **hardened** financial account and transfer endpoints.
+Hands-on comparison of vulnerable vs. hardened banking API endpoints built with Express, JWT, structured Pino logging, Supertest, and Vitest.
 
-## Security Scenarios Covered
-- **IDOR / Broken Object Level Authorization:** Unchecked account lookup vs. JWT claim verification + ownership/role checks (`canAccessAccount`).
-- **Data Masking & Log Redaction:** Masked account numbers in responses and automatic `pino` redaction for sensitive fields (`accountNumber`, `authorization`, `token`, `password`, `pin`).
-- **Transfer Hardening:** Strict payload allowlist validation, source ownership checks, insufficient-balance handling, rate limiting (`express-rate-limit`), and idempotency keys.
+## Security Controls Demonstrated
+- **IDOR Prevention:** Enforces ownership check (`account.ownerId === req.user.sub`) before returning account data or executing transfers.
+- **Data Masking & Log Redaction:** Masks sensitive account numbers in responses and redacts sensitive fields in structured logs.
+- **Input Validation & Idempotency:** Validates transfer payloads and replays/guards duplicate `Idempotency-Key` requests.
 
 ## Run Tests & Server
 ```bash
-cp .env.example .env
 npm test
+cp .env.example .env
 npm start
 ```
