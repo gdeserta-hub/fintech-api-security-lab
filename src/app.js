@@ -1,6 +1,7 @@
 const express = require("express");
 const helmet = require("helmet");
 const logger = require("./utils/logger");
+const authRoutes = require("./routes/auth");
 const vulnerableAccounts = require("./routes/vulnerable/accounts");
 const hardenedAccounts = require("./routes/hardened/accounts");
 
@@ -9,6 +10,7 @@ app.use(helmet());
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
+app.use("/api/auth", authRoutes);
 app.use("/api/vulnerable", vulnerableAccounts);
 app.use("/api/hardened", hardenedAccounts);
 
