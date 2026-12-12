@@ -35,4 +35,14 @@ describe("Fintech API Security Lab - End-to-End & Security Scenarios", () => {
     expect(auditorLogs.status).toBe(200);
     expect(auditorLogs.body.total).toBeGreaterThan(0);
   });
+
+  it("rejects missing/invalid JWT and blocks transfers exceeding balance", async () => {
+    const unauth = await request(app).get("/api/hardened/accounts");
+    expect(unauth.status).toBe(401);
+    const badToken = await request(app).get("/api/hardened/accounts").set("Authorization", "Bearer invalid.jwt.token");
+    expect(badToken.status).toBe(401);
+    const loginRes = await request(app).post("/api/auth/login").send({ userId: "user-1" });
+    const overDraft = await request(app).post("/api/hardened/transfers").set("Authorization", "Bearer " + loginRes.body.token).send({ fromAccountId: "acc-101", toAccountId: "acc-202", amount: 99999999 });
+    expect(overDraft.status).toBe(409);
+  });
 });
